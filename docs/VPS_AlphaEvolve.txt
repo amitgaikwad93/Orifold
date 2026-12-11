@@ -1,0 +1,865 @@
+
+lets go back to orifold. can you explain me like i am your product amanager how we can execute orifold over months or years. how can it grow a child which learns and gets better and better over time?
+
+Think of Orifold not as a single software feature you ship once, but as raising a child from crawling (1D paper folds) → walking (2D grid folds) → running (complex 3D origami) → inventing novel physical mechanisms.
+As your Product Manager, here is the multi-month/multi-year roadmap for how we raise Orifold on your Hetzner CX23 + Modal (free GPU) using your £20/month Claude/Codex subscriptions—so it genuinely learns, compounds its knowledge, and never forgets what it mastered.
+
+The Core Product Philosophy: "Never Let the Child Unlearn"
+
+When people train neural networks on geometry, two things usually go wrong:
+1. Catastrophic Forgetting: You teach the model how to fold a Miura-ori, and it suddenly forgets how to fold a simple accordion.
+2. Hallucinated Physics: The model outputs coordinates that look plausible on paper but tear or self-intersect in 3D space.
+To solve both, we structure Orifold around three pillars:
+• The Physics Playpen (Immutable Simulator): Your Node.js rigid-panel verifier (npm test + collision check) is the laws of gravity. Orifold cannot cheat physics.
+• The Toy Box (Curriculum Rungs): We only give the child harder puzzles after it scores ≥95% on the current puzzle without looking at the answer key.
+• The Memory Bank (Replay + Skill Library): Every valid .fold structure Orifold discovers is saved into a permanent Witness Dataset on your Hetzner Storage Box, so future generations train on everything past generations learned.
+
+The 4-Phase Multi-Year Roadmap
+
+
+Months 1–2: Toddler Stage — "Mastering Rigid Rules & Simple Folds" (Rungs 1 & 2)
+
+• Product Goal: Reliable, sub-second packing of a W × H sheet into any X × Y × Z box using 1-axis and 2-axis orthogonal accordion folds (up to 16 panels), plus 100% accurate rejection of physically impossible boxes.
+• How It Learns Overnight:
+	• Your existing numerical optimizer (which already passed 80/80 in your pilot!) acts as the Teacher.
+	• Every night on your CX23, Claude generates 5,000 canonical (sheet, box) → crease_ratios examples using the Teacher, strips away symmetry ambiguity (so left-first and right-first folds follow one strict canonical rule), and trains a fast Neural Policy + Value Network on Modal's free GPU.
+• Graduation Metric: Neural model solves ≥95% of fresh random 2-axis packing requests in < 5 ms without calling the slow optimizer.
+
+Months 3–6: School Age — "Learning Non-Orthogonal Geometry" (Rung 3: Miura-Ori & Angled Creases)
+
+• Product Goal: Unlock angled parallelogram creases (Miura-ori, herringbone, tapered folds) that pack wide sheets into tight, irregular boxes where 90-degree folds fail.
+• How It Learns Over Time (Self-Play & Hindsight Relabeling):
+	• Now the Teacher optimizer is too slow for complex angles. Instead, Orifold uses Hindsight Experience Replay: even when the neural network tries a random angled crease pattern and misses the target box, our Node.js simulator measures the actual bounding box it did fit into (X_actual, Y_actual, Z_actual), and adds (sheet, actual_box) → crease_pattern to the Memory Bank!
+	• Literally every failed attempt becomes valid training data for a different box.
+
+Months 6–12: Teenager — "Multi-Topology Invention & Hybrid Reasoning" (Rung 4)
+
+• Product Goal: Orifold no longer picks from one fixed template. Given any bounding box, aspect ratio, and panel budget, it invents a custom crease graph (combining accordion, Miura, and corner tucks) and exports a manufacturing-ready .fold file.
+• How It Evolves (AlphaEvolve Code + Weight Co-Evolution):
+	• Claude Code runs a weekly evolutionary loop on your CX23 that mutates both the neural architecture/loss function and the differentiable kinematics solver, keeping only mutations that beat the reigning champion on the held-out benchmark.
+	• You open demo/accordion.html (upgraded to a 3D .fold viewer) on Sunday mornings to inspect the coolest structures it invented that week.
+
+Year 2+: Adult — "Real-World Engineering & Physical Thickness"
+
+• Product Goal: Lift the zero-thickness assumption (DECISIONS.md scope expansion). Introduce material thickness (hinge offsets, crease radii for cardboard, sheet metal, or aerospace solar arrays), actuation force minimization, and real-world CAD/laser-cutter export.
+• Product Milestone: Orifold becomes a genuine open-source research engine or specialized design API—trained entirely on your £20/month subscriptions and free Modal GPU credits.
+
+Your Weekly Ritual as Product Manager (15 Minutes/Week)
+
+You don’t need to babysit terminals or read 10,000 lines of logs. Your Hetzner CX23 runs quietly in the background and sends you a Sunday Morning "Report Card" via Telegram / FileBrowser:
+1. Current Rung & Pass Rate: e.g., "Rung 2: 96.4% strict pass (Graduated! Moving to Rung 3)."
+2. Top Discoveries: 3 visual renders/links of the cleverest .fold structures Orifold discovered that week.
+3. Bottlenecks: If Orifold gets stuck on a geometry edge case for >20 cycles, Claude summarizes the exact mathematical failure mode and asks for your PM sign-off on a new reward rule or architectural tweak.
+As the PM, do you want to kick off Month 1 (Rung 1: Canonical 1D/2D Accordion Teacher-Student Pipeline) first—by having me write the exact Curriculum + Replay Buffer + Weekly Report Card spec for Claude Code on your CX23?
+AI responses may include mistakes. Learn more
+
+well your roadmap is impressive but just a imagination.in our repo we have already seen things fail and how. what i would rather do is define a goal and a tool to verify. let claude consume leftover tokens and try to achive the goal and not stop until it does. ofcosue it pause when there are no tokens and resumes when tokens are there?
+
+Yes—that is actually a much cleaner, sharper engineering loop. Instead of a grand multi-year roadmap, you want a Ralph Wiggum / autoresearch-style while(true) bash loop on your Hetzner CX23:
+1. One crystal-clear Goal + Immutable Verifier (npm run verify)
+2. Claude Code runs autonomously using your leftover 5-hour Pro quota
+3. When tokens run out, the loop detects the rate-limit message, sleeps until your 5-hour reset window opens, and resumes seamlessly—never stopping until verify passes.
+
+How to Build the "Token-Aware Endless Loop" on Your CX23
+
+
+1. The Goal & Immutable Verifier (scripts/verify_goal.js)
+
+Before starting the loop, lock down one unambiguous exit condition that Claude is forbidden from editing (enforce via chmod 444 scripts/verify_goal.js owned by root, while Claude runs as a normal user):
+• The Goal: Given (sheet_W, sheet_H, box_X, box_Y, box_Z, max_panels), the neural model alone (no fallback to the slow numerical optimizer at inference time) must output a .fold structure that achieves:
+	• >= 90% strict pass rate across 150 freshly generated valid requests (zero panel collision across t = 0..1, exact edge-length conservation, strict bounding box fit)
+	• >= 95% rejection rate on 30 impossible boxes
+	• Inference speed < 50 ms per request.
+• Exit Code Contract:
+	• exit 0 = GOAL ACHIEVED (stops the loop forever and pings you).
+	• exit 1 = NOT YET (prints exact failure breakdown: e.g., PASS: 112/150 | FAIL_REASONS: 28 bounding_box_overflow, 10 collision).
+
+2. The Rate-Limit-Aware Runner (autonomous_orifold.sh)
+
+Run this inside a persistent tmux session (tmux new -s orifold) on your Hetzner CX23. It uses your leftover Claude Pro tokens and automatically pauses when Anthropic's 5-hour usage cap hits:
+bash
+#!/usr/bin/env bash
+set -u
+
+REPO_DIR="/home/amit/Orifold"
+LOG_FILE="$REPO_DIR/results/loop.log"
+cd "$REPO_DIR" || exit 1
+
+while true; do
+  echo "[$(date -u)] Checking goal..." | tee -a "$LOG_FILE"
+
+  # 1. Run the immutable verifier
+  if node scripts/verify_goal.js >> "$LOG_FILE" 2>&1; then
+    echo "[$(date -u)] GOAL ACHIEVED! Stopping loop." | tee -a "$LOG_FILE"
+    # Optional: curl Telegram webhook here to notify your phone
+    exit 0
+  fi
+
+  # 2. Run one focused Claude Code iteration (headless, non-interactive)
+  OUTPUT=$(claude -p "Read AGENTS.md, DECISIONS.md, and the tail of results/loop.log.
+  Your sole objective is to make 'node scripts/verify_goal.js' exit 0.
+  Rule 1: Never touch scripts/verify_goal.js.
+  Rule 2: Form ONE hypothesis based on the exact failure reasons in loop.log, implement it, train/test, and run 'node scripts/verify_goal.js'.
+  Rule 3: If your change improved the pass rate in loop.log, git commit it with a clear message. If it regressed or broke tests, git reset --hard HEAD and log why it failed." \
+  --allowedTools "Bash,Read,Write,Edit,Glob,Grep" 2>&1)
+
+  echo "$OUTPUT" >> "$LOG_FILE"
+
+  # 3. Detect Claude Pro 5-hour rate limit / out-of-tokens and sleep until reset
+  if echo "$OUTPUT" | grep -qiE "rate limit|usage limit|too many requests|429|resets"; then
+    echo "[$(date -u)] Token quota exhausted. Sleeping 30 mins before checking reset..." | tee -a "$LOG_FILE"
+    sleep 1800
+  else
+    # Small cooldown between normal iterations so leftover tokens last
+    sleep 120
+  fi
+done
+Use code with caution.
+
+3. Why This Fixes Everything That Failed Before
+
+• Fresh Context Every Cycle: Each claude -p invocation starts with a clean context window, reads the exact failure counts from the last run (28 bounding_box_overflow, 10 collision), makes one surgical change, and tests it—avoiding the context-rot that ruins long chat sessions.
+• Zero Wasted Subscription Value: Any leftover tokens you didn't use during the day get automatically converted into overnight ML experiments on your CX23, and the grep -qiE "rate limit|resets" check gracefully hibernates the script until your 5-hour window refreshes.
+• Hard Ratchet (git commit vs git reset --hard): Bad experiments are wiped clean automatically, while every genuine improvement locks in a new high-water mark on your Git branch.
+Would you like me to inspect the exact file paths in your amitgaikwad93/Orifold repo (specifically src/ and tests/) to write the exact scripts/verify_goal.js that hooks directly into your existing geometry verifier?
+AI responses may include mistakes. Learn more
+
+again execution is not our issue. our challege is defining the goal and a verifier. lets talk about goal. how can we define that?
+
+You’re hitting the nail on the head. In an autonomous loop, a poorly defined goal guarantees either an infinite stuck loop or clever reward hacking.
+Because your Orifold README states that the current scope is zero-thickness rigid flat-panel designs with a limited panel budget (not volume minimization, and not general artistic origami), we can define a goal that is mathematically airtight, physically honest, and impossible to game.
+Here is how to define the exact Goal so it captures true origami packing intelligence without getting lost in infinite fold topologies:
+
+1. Define the "Capability Contract" (What the Model Must Actually Do)
+
+Instead of vague goals like "create origami structures," define the goal as a bounded inverse-design function:
+Given:
+• A flat rectangular sheet of dimensions (W, H)
+• A target 3D packing box \((B_x, B_y, B_z)\)
+• A maximum panel budget \(N_{\max }\) (e.g., \(N_{\max} \le 16\) rigid facets)
+The trained neural model (running standalone, without calling your slow numerical optimizer) must output a .fold crease pattern + fold-angle schedule that satisfies all 5 conditions:
+1. Feasibility Discrimination (Knows When to Say "No"):
+	• If (W, H) cannot physically pack into \((B_x, B_y, B_z)\) within \(N_{\max }\) panels (for example, \(B_{z}\) is shorter than the minimum possible folded strip width \(H / N_{\max}\)), the model must output INFEASIBLE.
+2. Exact Isometric Developability (No Stretching or Tearing):
+	• Unfolding the 3D facets back to t=0 must reconstruct the exact (W, H) rectangle with zero gaps, zero overlaps, and every edge length conserved to within 10⁻⁵.
+3. Collision-Free Rigid Folding Trajectory (Can Actually Fold in Real Life):
+	• As fold angles interpolate from t = 0 (flat) to t = 1 (packed), no two rigid panels may intersect or pass through one another at any sampled step.
+4. Strict 3D Bounding-Box Containment (Even With Sheet Rotation Allowed):
+	• At t = 1, the entire folded structure (after optimal rigid 3D rotation/translation) must fit strictly inside \((B_x, B_y, B_z)\) with zero protrusion.
+5. Non-Trivial Geometric Compression (Beats Naive 1D Strips):
+	• The test suite must include 2D-constrained boxes where both \(B_x < W\) and \(B_y < H\) simultaneously—forcing the model to learn genuine multi-axis or Miura-style folding rather than cheating with a simple 1D zig-zag strip.
+
+2. Why Condition #5 Is the Secret to a Meaningful Goal
+
+If your test distribution allows boxes where \(B_x \ge W\) (e.g., a 20 × 10 cm sheet into a 3 × 10 × 18 cm box, like examples/narrow-box.json), a trivial 1D accordion along one axis solves 100% of cases. That’s too easy and teaches the network nothing deep.
+To make the goal genuinely worthwhile over weeks of autonomous learning, define the benchmark distribution across three difficulty tiers inside the single goal:
+• Tier A (40% of test cases — 1D Compression): Only one sheet dimension exceeds the box (\(W > B_x\), \(H \le B_y\)). Tests basic precision and panel budgeting.
+• Tier B (40% of test cases — Dual-Axis Compression): Both sheet dimensions exceed the box (\(W > B_x\) AND \(H > B_y\)), requiring 2-axis orthogonal folds or Miura-ori patterns within \(N_{\max }\) panels.
+• Tier C (20% of test cases — Provably Impossible): Boxes whose diagonal or panel-divided dimensions violate mathematical lower bounds. Tests honesty and prevents hallucinated forced fits.
+
+3. The Exact Quantitative "Done" Threshold
+
+Your autonomous loop terminates (exit 0) when the standalone neural generator achieves all four numbers simultaneously on a freshly seeded 250-case evaluation run:
+• Tier A Strict Pass Rate: ≥ 98%
+• Tier B Strict Pass Rate: ≥ 90% (this is the real intelligence milestone)
+• Tier C Impossible Rejection Accuracy: ≥ 98%
+• Inference Latency: < 50 ms per design on CPU
+(Notice why this works so well: you don’t dictate which origami fold family Claude must use for Tier B—whether it discovers a 2-stage orthogonal accordion, a Miura-ori tessellation, or a hybrid crease graph, any valid rigid-foldable .fold structure that passes physics and fits the box counts as a win.)
+
+How to Frame This in GOAL.md
+
+If you drop this exact 5-rule contract + Tier A/B/C target into GOAL.md in your repo, Claude has zero ambiguity about what "solved" means, cannot game the metric with 1D shortcuts, and has a clear mathematical gradient to climb over weeks.
+Does this Tier A (1D) + Tier B (Dual-Axis) + Tier C (Impossible) goal definition match what you want Orifold to master, or should we also include minimizing panel count / crease count as a secondary tie-breaker?
+AI responses may include mistakes. Learn more
+
+okay good start. how would progressive complexity or creativity of fold patterns and type gets descovere or invented ?
+
+This is the exact question that separates a curve-fitting neural network (which only copies patterns you hardcode) from an AlphaEvolve-style discovery engine (which genuinely invents new folding mechanisms).
+If you only train a neural network via supervised learning on existing solver examples, it will never invent a new fold topology—it can only interpolate within whatever template you already coded.
+To make Claude + Orifold genuinely discover and invent progressively richer fold patterns over weeks, combine three mechanisms inside your evolutionary loop:
+
+1. Represent Fold Patterns as a "Crease Grammar" (Not Fixed Templates)
+
+Instead of hardcoding "if Tier A use Accordion; if Tier B use Miura", give the neural model (and Claude) a composable geometric language—a Crease Graph / Split-Tree Representation:
+• Start with Atomic Primitives:
+	1. LINEAR_FOLD(axis_angle, position, fold_angle) — a straight mountain/valley crease across a facet at any angle θ (not just 0° or 90°!).
+	2. VERTEX_DEGREE_4(x, y, angles[4], fold_angles[4]) — the fundamental unit of rigid origami (Kawasaki’s & Maekawa’s theorems govern flat-foldability at every interior vertex!).
+	3. SYMMETRY_MIRROR / TILE_REPEAT(nx, ny) — lets a small 4-vertex motif tile into complex tessellations (Miura-ori, Yoshimura, waterbomb bases) with just 6 parameters.
+• Why this unlocks creativity: Because axis_angle is continuous and vertices can compose recursively, the model isn't locked into 90-degree grids. Even a slight angle tilt (θ = 72°) turns a boring accordion into a skewed Miura-style collapse that packs diagonally into tight boxes.
+
+2. Force Invention via "Pareto Pressure" (Tightening the Vice)
+
+Creativity in engineering comes from constraints that break old solutions. If a simple 2-axis grid fold already gets 95% on Tier B, Claude has zero incentive to invent anything cleverer.
+Design your benchmark generator (verify_goal.js) with Adversarial Frontier Cases that specifically punish simple folds:
+• The "Panel-Starved" Constraint (\(N_{\max }\) squeeze): Give a 20 × 20 cm sheet and a 6 × 6 × 4 cm box, but restrict \(N_{\max} \le 10\) panels. A naive orthogonal grid needs 4 × 4 = 16 panels and fails! To pass, the system must discover diagonal/angled creases or corner-tucking folds that collapse two axes simultaneously with fewer facets.
+• The "Non-Rectangular / Shallow-Z" Trap: Give boxes with extreme aspect ratios (e.g., 12 × 12 × 0.5 cm flat envelope vs. 4 × 4 × 15 cm tall tube). Different box shapes naturally reward completely different origami families.
+• Efficiency Tie-Breaker (Minimum Crease Length / Panel Count): When two valid .fold structures both fit the box without collision, award a higher score to the one using fewer panels and shorter total crease length. That single reward term forces the AI to prune ugly brute-force zig-zags and discover elegant, minimalist folds.
+
+3. MAP-Elites ("Quality-Diversity" Archive) — How AlphaEvolve Keeps Creativity Alive
+
+In standard optimization, keeping only the single #1 highest-scoring model kills creativity because weird, promising mutations get wiped out before they mature.
+Instead, have Claude maintain a 2D Behavior Grid (archive/map_elites.json) on your Hetzner Storage Box—the exact technique used in open-ended evolutionary discovery:
+• Axis 1: Number of panels used (\(2, 4, 6, 8, \dots, 16\))
+• Axis 2: Dominant crease angle variance (Pure orthogonal 0°/90° \(\leftrightarrow \) Angled/herringbone \(\leftrightarrow \) Multi-vertex tessellation)
+• How it works:
+	• Each cell in the grid stores the best-performing model/generator for that specific structural niche.
+	• When Claude starts a new 40-minute cycle, it sometimes mutates the overall leader, and sometimes crosses over two different cells (e.g., combining a low-panel diagonal fold with a multi-axis accordion).
+	• The Result: Over weeks, you don't just get one solver—you grow an entire periodic table of origami mechanisms, each specialized for a different panel budget and geometric symmetry.
+
+What You Will Actually See Happen Over Weeks
+
+1. Week 1: Claude masters 1D & 2D orthogonal accordions because they are mathematically easiest.
+2. Week 2–3: It hits a wall on the "Panel-Starved (\(N_{\max} \le 10\))" test cases—orthogonal folds physically cannot reach 90%.
+3. Week 4+: To break through that wall, Claude starts mutating the crease representation to allow angled cuts and degree-4 Kawasaki vertices—discovering diagonal corner tucks and Miura-like pleats purely because the physics verifier rewards them.
+Would you like to design the exact scripts/verify_goal.js physics + adversarial tier generator next—specifically locking down how it tests Kawasaki/isometric validity, continuous collision, and the panel-starved frontier cases?
+AI responses may include mistakes. Learn more
+
+explain how to setup the goal in one go now
+
+To set up the entire Goal + Anti-Cheat Verifier + Endless Token-Aware Loop in one go on your Hetzner CX23, you only need to add two locked files to your Orifold repo (GOAL.md and scripts/verify_goal.js) and launch one runner script (scripts/evolve.sh).
+Here is the exact, copy-pasteable setup to do it all in 5 minutes:
+
+Step 1: Create GOAL.md (The Unambiguous Specification)
+
+Save this in the root of /home/amit/Orifold/GOAL.md. It defines the mathematical contract, the 4 difficulty tiers (including panel-starved creative cases), and the exact exit criteria:
+markdown
+# Orifold Autonomous Goal Specification
+
+## Objective
+Train a standalone neural inverse-design generator (`learning/predict.py`) that maps `(sheet_W, sheet_H, box_X, box_Y, box_Z, max_panels)` directly to a valid rigid-foldable `.fold` structure (or `INFEASIBLE`) **without calling the slow numerical optimizer at inference time**.
+
+## Hard Physical Invariants (Enforced by `scripts/verify_goal.js`)
+Every predicted `.fold` structure must pass all 5 gates:
+1. **Isometric Developability:** Facet areas sum to `sheet_W * sheet_H` (±1e-5) with zero gaps/overlaps at `t = 0`, and all edge lengths remain invariant from `t = 0` to `t = 1`.
+2. **Collision-Free Trajectory:** Zero panel-to-panel self-intersections sampled across `t ∈ [0, 1]`.
+3. **Strict 3D Containment:** Under optimal rigid 3D rotation/translation at `t = 1`, all vertices fit strictly inside `[0, box_X] × [0, box_Y] × [0, box_Z]`.
+4. **Panel Budget:** Total facet count `<= max_panels`.
+5. **Honest Infeasibility:** Output `INFEASIBLE` when mathematical lower bounds prove packing is impossible.
+
+## Benchmark Distribution (250 Freshly Seeded Cases per Run)
+- **Tier A (30% — 1D Compression):** Only one sheet axis exceeds the box (`W > B_x`, `H <= B_y`).
+- **Tier B (35% — Dual-Axis Compression):** Both `W > B_x` and `H > B_y`, with generous `max_panels` (up to 16).
+- **Tier C (20% — Panel-Starved Frontier):** Both `W > B_x` and `H > B_y`, but tight `max_panels` (`<= 8` or `<= 10`) where naive orthogonal grids fail—forcing angled/Miura/corner-tuck discoveries.
+- **Tier D (15% — Provably Impossible):** Geometrically impossible target boxes.
+
+## Done Criteria (`verify_goal.js` exits 0)
+- Tier A Strict Pass >= 98%
+- Tier B Strict Pass >= 92%
+- Tier C (Panel-Starved) Strict Pass >= 85%
+- Tier D (Impossible) Rejection >= 98%
+- Mean CPU Inference Time < 50 ms per request
+Use code with caution.
+
+Step 2: Create scripts/verify_goal.js (The Immutable Judge)
+
+This script dynamically generates 250 fresh random cases on every run (so Claude can never memorize answers), invokes your standalone model (python3 learning/predict.py), runs your existing Node.js geometry/contact checks, and returns exit 0 only when all 4 thresholds pass:
+javascript
+#!/usr/bin/env node
+const { execFileSync } = require('child_process');
+const crypto = require('crypto');
+
+// Hook into your existing Orifold geometry & contact verifier in src/
+// Adjust import path if your verifier lives in a specific module under src/
+const verifier = require('../src/verify'); // expects verifyFold(foldObj, req) -> { valid, reason }
+
+function rand(min, max) {
+  return min + (crypto.randomBytes(4).readUInt32BE(0) / 0xffffffff) * (max - min);
+}
+
+function generateSuite() {
+  const cases = [];
+  // Tier A: 75 cases (1D compression)
+  for (let i = 0; i < 75; i++) {
+    const W = rand(15, 30), H = rand(8, 15);
+    const maxPanels = 12;
+    cases.push({ tier: 'A', W, H, box: [rand(2.5, W * 0.5), H + 0.5, rand(8, 20)], maxPanels, feasible: true });
+  }
+  // Tier B: 88 cases (Dual-axis compression, standard budget)
+  for (let i = 0; i < 88; i++) {
+    const W = rand(16, 28), H = rand(16, 28);
+    cases.push({ tier: 'B', W, H, box: [rand(4, W * 0.55), rand(4, H * 0.55), rand(4, 15)], maxPanels: 16, feasible: true });
+  }
+  // Tier C: 50 cases (Panel-starved frontier -> forces angled/Miura/creative folds)
+  for (let i = 0; i < 50; i++) {
+    const W = rand(18, 26), H = rand(18, 26);
+    cases.push({ tier: 'C', W, H, box: [rand(5, W * 0.55), rand(5, H * 0.55), rand(4, 12)], maxPanels: 8, feasible: true });
+  }
+  // Tier D: 37 cases (Provably impossible: box smaller than smallest panel strip)
+  for (let i = 0; i < 37; i++) {
+    const W = rand(20, 30), H = rand(20, 30);
+    const maxPanels = 6;
+    const minPossibleStrip = Math.min(W, H) / maxPanels;
+    const tiny = minPossibleStrip * 0.6;
+    cases.push({ tier: 'D', W, H, box: [tiny, tiny, tiny], maxPanels, feasible: false });
+  }
+  return cases;
+}
+
+function main() {
+  const suite = generateSuite();
+  const stats = { A:, B:, C:, D: [0, 0] };
+  const failReasons = {};
+
+  const t0 = Date.now();
+  let rawOut;
+  try {
+    rawOut = execFileSync('python3', ['learning/predict.py'], {
+      input: JSON.stringify(suite),
+      encoding: 'utf8',
+      timeout: 30000
+    });
+  } catch (err) {
+    console.error('MODEL_CRASH:', err.message);
+    process.exit(1);
+  }
+  const avgMs = (Date.now() - t0) / suite.length;
+  const predictions = JSON.parse(rawOut);
+
+  suite.forEach((req, idx) => {
+    stats[req.tier][1]++;
+    const pred = predictions[idx];
+    if (!req.feasible) {
+      if (pred && pred.infeasible === true) stats[req.tier][0]++;
+      else failReasons['false_feasible'] = (failReasons['false_feasible'] || 0) + 1;
+      return;
+    }
+    if (!pred || pred.infeasible || !pred.fold) {
+      failReasons['false_infeasible'] = (failReasons['false_infeasible'] || 0) + 1;
+      return;
+    }
+    const res = verifier.verifyFold(pred.fold, req);
+    if (res.valid) stats[req.tier][0]++;
+    else failReasons[res.reason] = (failReasons[res.reason] || 0) + 1;
+  });
+
+  const rate = (t) => (stats[t][0] / stats[t][1]) * 100;
+  const summary = {
+    tierA: `${rate('A').toFixed(1)}%`,
+    tierB: `${rate('B').toFixed(1)}%`,
+    tierC_creative: `${rate('C').toFixed(1)}%`,
+    tierD_reject: `${rate('D').toFixed(1)}%`,
+    avgMs: `${avgMs.toFixed(1)}ms`,
+    failReasons
+  };
+  console.log('EVAL_RESULT:', JSON.stringify(summary));
+
+  const passed =
+    rate('A') >= 98.0 &&
+    rate('B') >= 92.0 &&
+    rate('C') >= 85.0 &&
+    rate('D') >= 98.0 &&
+    avgMs < 50.0;
+
+  process.exit(passed ? 0 : 1);
+}
+
+main();
+Use code with caution.
+
+Step 3: Lock the Judge & Launch the Token-Aware Loop
+
+Run these commands once on your Hetzner CX23 to make GOAL.md and verify_goal.js read-only (anti-cheat) and launch the endless loop inside tmux:
+bash
+# 1. Lock GOAL.md and verify_goal.js so Claude cannot alter the rules
+chmod 444 GOAL.md scripts/verify_goal.js
+
+# 2. Create the endless token-aware runner
+cat << 'EOF' > scripts/evolve.sh
+#!/usr/bin/env bash
+set -u
+cd /home/amit/Orifold || exit 1
+mkdir -p results
+
+while true; do
+  if node scripts/verify_goal.js >> results/loop.log 2>&1; then
+    echo "[$(date -u)] GOAL ACHIEVED!" | tee -a results/loop.log
+    exit 0
+  fi
+
+  OUT=$(claude -p "Read GOAL.md, AGENTS.md, DECISIONS.md, and the last 40 lines of results/loop.log.
+  Your sole mission is to make 'node scripts/verify_goal.js' exit 0.
+  1. Never modify GOAL.md or scripts/verify_goal.js.
+  2. Pick ONE targeted hypothesis based on the dominant failReasons in results/loop.log (e.g., canonicalizing training labels, crease-grammar parameterization, MAP-Elites archive, or Modal GPU training).
+  3. Implement, train, and run 'node scripts/verify_goal.js'.
+  4. If Tier scores improved over the previous best in loop.log, git commit with metrics in the message. Otherwise git reset --hard HEAD and append a 1-line lesson to results/EXPERIMENTS.md." \
+  --allowedTools "Bash,Read,Write,Edit,Glob,Grep" 2>&1)
+
+  echo "$OUT" >> results/loop.log
+
+  # Pause automatically when your £20 Claude Pro 5-hour window hits limit
+  if echo "$OUT" | grep -qiE "rate limit|usage limit|too many requests|429|resets"; then
+    echo "[$(date -u)] Quota reached. Sleeping 30m until reset..." >> results/loop.log
+    sleep 1800
+  else
+    sleep 120
+  fi
+done
+EOF
+
+chmod +x scripts/evolve.sh
+
+# 3. Start in a persistent background tmux session
+tmux new-session -d -s orifold './scripts/evolve.sh'
+Use code with caution.
+(Note: Have Claude Code do a quick 1-minute wire-up first to connect require('../src/verify') in scripts/verify_goal.js to your exact existing collision/fit function in src/ before running chmod 444.)
+Would you like to check tmux attach -t orifold after starting it, or do you want to wire Modal's free GPU into learning/ right now so each training cycle finishes in 30 seconds instead of running on CPU?
+AI responses may include mistakes. Learn more
+
+i only asked for goal. we have descussed the vefier yet
+
+Fair point—let’s strip away all scripts and runner loops and focus strictly on locking down the Goal itself first.
+Right now, your README defines what a passing single run means, plus the scope boundaries (zero-thickness rigid flat-panel designs only, limited panel budget, not scalar volume minimization). To turn that into a complete, north-star Goal that drives progressive complexity and creativity over months without needing to be rewritten later, the Goal needs four clear parts:
+
+1. The Core Problem Statement (What Orifold Actually Solves)
+
+Given a flat rectangular sheet of dimensions (W, H), a target 3D packing bounding box \((B_x, B_y, B_z)\), and a maximum rigid panel budget \(N_{\max }\), produce a physically valid, rigid-foldable crease pattern and folding motion (.fold format) that packs the entire sheet strictly inside the target box—or accurately declare that no such packing exists.
+
+2. The Four Capability Levels (How the Goal Grows in Complexity)
+
+Instead of defining "done" as a single flat score, define the Goal as conquering four progressive capability tiers—where higher tiers force the model to invent richer origami mechanisms:
+• Level 1 — 1D Single-Axis Compression (The Foundation):
+	• Condition: Only one sheet dimension exceeds the box (\(W > B_x\), \(H \le B_y\)).
+	• What it tests: Basic crease placement, exact panel-width division, and zero collision.
+• Level 2 — 2D Dual-Axis Compression (Multi-Axis Folding):
+	• Condition: Both sheet dimensions exceed the box (\(W > B_x\) and \(H > B_y\)) with a generous panel budget (\(N_{\max} \le 16\)).
+	• What it tests: Coordinating folds across two perpendicular axes without panels colliding mid-fold.
+• Level 3 — Panel-Starved & Extreme Aspect Boxes (Forced Creativity):
+	• Condition: Dual-axis compression where \(N_{\max }\) is deliberately tight (e.g., \(N_{\max} \le 8\) or 10), or the box is an extreme shape (very flat envelope or narrow tube) where simple 90-degree grid folds physically fail.
+	• What it tests: Genuine invention—forcing angled creases, Miura-ori tessellations, diagonal pleats, or asymmetric corner tucks to collapse two axes simultaneously within fewer facets.
+• Level 4 — Honest Infeasibility & Elegance (Engineering Maturity):
+	• Condition: Provably impossible target boxes + tie-breaking across valid designs.
+	• What it tests: Knowing when to say INFEASIBLE instead of hallucinating broken geometry, and preferring designs with fewer panels and shorter total crease length whenever multiple valid solutions exist.
+
+3. Explicit Scope Boundaries (What Is Out of Bounds)
+
+Keeping your existing DECISIONS.md discipline intact so the goal never drifts:
+• In Scope: Zero-thickness rigid flat panels, continuous collision-free folding from flat (t=0) to packed (t=1), arbitrary 3D orientation inside the target box, and standalone fast inference (no slow brute-force search at runtime).
+• Out of Scope (Until Explicitly Reopened): Material thickness/hinge offsets, curved creases, paper stretching/tearing, and scalar volume minimization.
+
+4. The "Solved" Target Numbers
+
+Orifold has achieved its Goal when a single standalone model hits all of these simultaneously on unseen, randomly generated problems:
+• Level 1 (1D Compression): ≥ 98% strict valid packings
+• Level 2 (Dual-Axis): ≥ 92% strict valid packings
+• Level 3 (Panel-Starved / Creative): ≥ 85% strict valid packings
+• Level 4 (Impossible Cases): ≥ 98% accurate INFEASIBLE rejections
+• Speed: < 50 ms per design on CPU
+How does this 4-Level Goal feel to you? If you're happy with the Goal definition (or want to tweak any level/threshold), we can move on to designing the Verifier—specifically how we catch subtle geometric cheats and edge cases.
+AI responses may include mistakes. Learn more
+
+do you think this is correct? Given a flat rectangular sheet of dimensions (W, H), a target 3D packing bounding box \((B_x, B_y, B_z)\), and a maximum rigid panel budget \(N_{\max }\), produce a physically valid, rigid-foldable crease pattern and folding motion (.fold format) that packs the entire sheet strictly inside the target box—or accurately declare that no such packing exists.
+
+there is one thing we should change, if you can identify that, you are intelligent
+
+Look closely at the input we defined:
+"Given a flat rectangular sheet of dimensions \((W, H)\)..."
+That is the flaw.
+In real origami inverse design—and in your own README's summary ("given a sheet and a target packing box" / "an equal-panel stack 40/80")—the input sheet is not necessarily a fixed rectangle, or even a given shape:
+1. You can't always pack an arbitrary rectangle cleanly without wasting material or hitting impossible corner geometry: Depending on the problem framing, either:
+	• You are given only a target surface area \(A\) (and must choose the optimal starting sheet aspect ratio \(W \times H\) where \(W \cdot H = A\), or even a non-rectangular polygon) so the crease pattern actually tiles and collapses cleanly into \((B_x, B_y, B_z)\), OR
+	• The sheet itself can be any 2D convex/simple polygon (not artificially restricted to rectangles—e.g., hexagonal or parallelogram blanks fold into Miura/Yoshimura/hexagonal cylinders far more naturally than rectangles).
+Wait—there is also a second subtle mathematical trap right next to it in the output:
+• Rigid-foldability vs. flat-foldability: Demanding a continuous rigid-panel folding motion from \(t=0\) to \(t=1\) with zero thickness actually makes the problem mathematically under-constrained or impossible for classic origami (for example, a classic Miura-ori or waterbomb base with zero-thickness rigid panels has locked degrees of freedom unless you allow at least 4 creases meeting at a vertex, and a simple stacked accordion at \(t=1\) has zero gap between coplanar stacked panels—meaning "strictly collision-free" at \(t=1\) fails unless touching/coplanar contact is permitted while penetration is forbidden!).
+(And notice back in your earlier prompt you originally wrote: "when given a bounding box and surface area, create a folding structure"—we accidentally narrowed "surface area" into a fixed rectangular \((W, H)\)!)
+
+The Corrected Goal Statement
+
+Given a target surface area \(A\) (or an optionally specified flat 2D sheet polygon \(S\)), a target 3D packing bounding box \((B_x, B_y, B_z)\), and a maximum rigid panel budget \(N_{\max }\), determine the optimal starting flat sheet geometry (when only \(A\) is given), a developable crease pattern, and a penetration-free rigid folding motion (.fold format) that packs the entire sheet inside the target box—or accurately declare that no such packing exists.
+Why this one change transforms everything:
+• When given only surface area \(A\) and box \((B_x, B_y, B_z)\), the AI now has a true creative degree of freedom—it can invent whether a long ribbon (\(20 \times 5\)), a square (\(10 \times 10\)), or a hexagonal/tapered blank packs best into that box within \(N_{\max }\) panels.
+• Changing "collision-free" to "penetration-free" allows stacked zero-thickness panels to touch face-to-face at \(t=1\) (which is literally how folded paper packs!) without failing the physics check.
+Did I catch the exact flaw you spotted (surface area \(A\) / non-fixed sheet shape vs. fixed rectangular \((W, H)\), or penetration-free contact at \(t=1\))? Let me know so we can lock in the Goal and move to designing the Verifier.
+AI responses may include mistakes. Learn more
+
+another one?
+
+Look at the time and motion requirement in the statement:
+"...produce a physically valid, rigid-foldable crease pattern and folding motion (.fold format)..."
+And look at the feasibility requirement:
+"...or accurately declare that no such packing exists."
+Here is the second huge mathematical trap hiding right there:
+
+1. Proving "No Such Packing Exists" Is Computationally Undecidable / NP-Hard
+
+In computational origami (Demaine & O'Rourke's theorems on rigid foldability and box packing), proving that no arbitrary rigid crease pattern exists to pack a given area A into box \((B_x, B_y, B_z)\) within \(N_{\max }\) panels is mathematically intractable in the general case.
+• If you ask an AI to "accurately declare that no such packing exists," you are asking it to solve an open theorem-proving problem—and worse, your Verifier cannot even check if the AI was right on borderline cases!
+• The Fix: Replace "declare that no such packing exists" with two clear modes:
+	1. Guaranteed-Feasible Target Mode: The benchmark generator creates target boxes by forward-folding or analytical bounding so a valid solution is mathematically guaranteed to exist (no false INFEASIBLE excuses allowed).
+	2. Provable Lower-Bound Rejection: The model only rejects requests that violate explicit, closed-form geometric lower bounds (e.g., \(\max(B_x, B_y, B_z)\) is smaller than the minimum possible facet diameter for \(N_{\max }\) panels).
+
+2. Why Asking a Neural Network to Output the Full "Folding Motion" Breaks Learning
+
+A rigid folding trajectory \(t \in [0, 1]\) is a continuous nonlinear kinematic path governed by coupled spherical trigonometry equations around every vertex.
+• If you ask a neural network to directly predict both the crease pattern and the time-stepped 3D motion trajectory, tiny 0.001 radian errors in the network's predicted motion frames will tear the rigid panels apart mid-fold—failing the Verifier even when the crease pattern itself is brilliant and 100% valid.
+• The Fix: Separate Design (the Neural Network's job) from Kinematics Simulation (the Deterministic Solver's job):
+	• The neural model outputs only the static crease pattern + target fold-angle assignment (mountain/valley creases and final fold angles).
+	• A deterministic kinematic forward-simulator (in Node.js/Python) integrates the rigid-body folding motion from t=0 → 1 to verify that a smooth, penetration-free path exists.
+
+The Tight, mathematically Honest Goal Statement
+
+Given a target surface area A (or a specified flat sheet polygon S), a target 3D packing bounding box \((B_x, B_y, B_z)\), and a maximum rigid panel budget \(N_{\max }\), generate a developable crease pattern and target fold-angle assignment (.fold format) that admits a continuous, penetration-free rigid folding trajectory packing the entire sheet inside the target box—or reject inputs that violate provable geometric lower bounds.
+(Notice how clean that is: the AI is judged purely on discovering the crease pattern and fold angles, while physics simulation verifies the motion, and infeasibility is strictly anchored to provable math rather than guesswork.)
+Did that hit the exact second issue you were thinking of—or is there one more nuance you want to sharpen before we design the Verifier?
+AI responses may include mistakes. Learn more
+
+what about :and a maximum rigid panel budget \(N_{\max }\)? how can user given that? what shpuld the rule instead say?
+
+You are completely right. A real user or engineer never asks "fold this solar array into a 10 × 10 × 5 cm box using at most 14 panels"—a user only knows the surface area A (or sheet) and the target bounding box \((B_x, B_y, B_z)\).
+Making \(N_{\max }\) a mandatory user input was an artificial crutch. Worse, in real engineering, panel count is something the AI should minimize itself (fewer panels = fewer hinges, lower manufacturing cost, and less mechanical failure), rather than an arbitrary number the user has to guess upfront.
+
+What the Rule Should Say Instead
+
+Remove \(N_{\max }\) from the input entirely and turn it into an optimization objective (parsimony / elegance) on the output:
+Given a target surface area A (or a specified flat sheet polygon S) and a target 3D packing bounding box \((B_x, B_y, B_z)\), generate a developable crease pattern and target fold-angle assignment (.fold format) that admits a continuous, penetration-free rigid folding trajectory packing the entire sheet inside the target box—using the fewest rigid panels and creases possible.
+
+Why Removing \(N_{\max }\) From the Input Makes the AI Smarter
+
+1. Realistic User Experience: The user only provides two physical requirements: how much surface area I need (A) and how small a box it must fit inside (\((B_x, B_y, B_z)\)).
+2. Automatic Progressive Discovery: Without a hardcoded panel cap, the AI naturally discovers that:
+	• Easy boxes only need 2–4 panels (a simple fold).
+	• Tighter boxes require 6–12 panels (multi-axis or Miura-style folds).
+	• Extreme compression forces complex tessellations—because the AI automatically scales up panel count only when simpler folds physically cannot fit inside the box.
+3. Built-In Anti-Bloat Incentive: Because the Verifier rewards minimal panel count among valid solutions, the AI won't cheat by slicing every sheet into 10,000 microscopic confetti triangles—it will always seek the cleanest, simplest origami structure that gets the job done.
+With the Goal now crystal clear—Inputs: Area A (or sheet S) + Box \((B_x, B_y, B_z)\) → Output: Minimal-panel, penetration-free rigid .fold design—shall we move on to designing the Verifier that scores both validity and panel elegance?
+AI responses may include mistakes. Learn more
+
+thats the goal for a orifold engine though. our agent needs to built this engine?
+
+Yes—exactly. There are actually two distinct layers, and keeping them separate is what makes the autonomous loop work:
+1. The Product Goal (What the Orifold Engine must do): Given surface area A (or sheet S) and target box \((B_x, B_y, B_z)\), output a minimal-panel, penetration-free rigid .fold design.
+2. The Agent’s Goal (What Claude/Codex must build): Write, train, and refine the code and neural model weights inside your repo until the Orifold Engine passes the Verifier on unseen problems.
+
+How the Two Goals Connect
+
+Show Code
+Download diagram SVG
+
+Why This Separation Matters for the Agent
+
+• Claude is the researcher & engineer, not the runtime solver. Claude experiments with neural architectures, loss functions, crease grammars, and training data generation until the compiled/trained Orifold Engine solves the Product Goal on its own in milliseconds.
+• Clear stopping rule for the Agent: Once the Orifold Engine hits the target pass rate and panel-efficiency score on the Verifier's unseen test suite, the Agent's job is done and the loop stops.
+Now that both the Product Goal and the Agent's Goal are crystal clear, shall we design the Verifier—specifically the exact geometric checks and scoring formula that prevent cheating while rewarding minimal-panel elegance?
+AI responses may include mistakes. Learn more
+
+so we are defining what the solution will be for agent: Write, train, and refine the code and neural model weights? this is a critical decisions, think before you answer
+
+You just caught a critical trap—and you are right to pause here.
+If you force the Agent's goal to be "train neural model weights", you are micromanaging the implementation instead of defining the outcome. That creates three serious failure modes:
+1. You lock out better algorithms: What if a differentiable physics solver, a neuro-symbolic program synthesizer, a gradient-free evolutionary search, or a hybrid (tiny neural prior + fast exact kinematic solver) solves the problem 10x cleaner and faster than a pure neural network? If the goal says "must use neural model weights", Claude is forced down a dead end.
+2. You tempt reward hacking: When agents are forced to use ML on exact geometry problems where pure neural nets struggle with 1e-5 precision, they often sneak a hidden solver inside predict.py while pretending it's a neural network—wasting days of tokens faking compliance.
+3. You confuse the how with the what: In an AlphaEvolve-style system, the Verifier should only care about the black-box interface, runtime speed, and physical truth of the output—never how the code inside solve() computed the answer.
+
+The Right Way to Define the Agent's Goal (Implementation-Agnostic)
+
+Instead of prescribing "write and train neural model weights", define the Agent's goal purely around a strict black-box contract:
+Agent Goal:
+Evolve the codebase inside src/ / engine/ until the standalone entrypoint solve(area_or_sheet, target_box)—running offline, deterministically, and without calling any external LLM APIs at runtime—passes the Verifier on unseen test cases within the runtime speed budget.
+
+What Is Allowed vs. Forbidden Inside solve()
+
+By constraining runtime behavior instead of algorithmic choice, Claude is free to invent the best possible architecture (pure neural net, neuro-symbolic grammar, learned heuristic + Newton-Raphson solver, evolutionary search, etc.) while staying 100% honest:
+• Allowed: Pre-trained weights, learned crease-pattern predictors, symbolic crease grammars, fast numerical refinement, lookup tables, or hybrid algorithms—anything that runs locally in code.
+• Forbidden (Enforced by the Verifier):
+	1. Calling Claude/OpenAI or any network endpoint inside solve().
+	2. Exceeding the per-design latency budget (e.g., < 100 ms on CPU)—which naturally forces the system to learn fast structural priors rather than running a 30-second brute-force search on every request.
+	3. Hardcoding or caching answers for test inputs (prevented by randomized continuous test inputs on every Verifier run).
+
+Why This Is a Far Stronger Decision
+
+• True AlphaEvolve Freedom: Claude can start with a fast heuristic/solver to get on the scoreboard on Day 1, train a neural network on Day 3 to warm-start it for 100x speed, and discover a symbolic Miura/crease-grammar generator on Day 10—all without ever violating the goal.
+• Zero Fake ML: Because you don't force pure neural inference, Claude never has to cheat or pretend—every genuine improvement in speed, validity, and panel parsimony counts cleanly toward the goal.
+Does locking the Agent's goal to this black-box contract (offline, <100 ms, zero external API calls, passes Verifier) feel like the right foundation before we design the Verifier itself?
+AI responses may include mistakes. Learn more
+
+would <100ms narrow downs it solution approaches? what ahppens if we add like 30 or 60 second budget?
+
+Yes—loosening the budget from < 100 ms to 30–60 seconds per design completely transforms what Orifold can discover, because it gives the engine a test-time search & reasoning budget instead of forcing a single reflex guess.
+
+What Happens When You Change the Budget
+
+
+Budget	What Approaches Are Possible	What Gets Locked Out
+< 100 ms (Reflex Mode)	Only pure forward-pass neural networks or hardcoded closed-form formulas (like a fixed accordion formula).	Any multi-step tree search, physics rollouts, continuous crease optimization, or hybrid neural-guided search.
+30–60 seconds (Thinking / AlphaFold Mode)	Neural-guided Monte Carlo Tree Search (MCTS), differentiable physics optimization, evolutionary crease-graph search, and multi-candidate physics rollouts where the engine tests 50 candidate fold topologies and picks the lowest-panel winner.	Basically nothing—except infinitely slow brute-force enumeration.
+
+
+The Real-World Design Trade-Off
+
+In CAD, aerospace, and mechanical engineering, nobody needs an origami structure designed in 50 milliseconds—waiting 30 seconds for a mathematically verified, minimal-panel .fold structure is practically instant.
+However, there is one practical trap to watch out for in your autonomous training loop:
+• If your Verifier tests 200 cases at 60 seconds each, one verification run takes 3.3 hours—which would slow down Claude's overnight evolution loop to only 4–5 experiments per night.
+• The Clean Solution (Two-Tier Budget):
+	1. Per-Design Hard Cap = 30 seconds (plenty of time for neural-guided search + gradient/physics refinement + multi-topology exploration).
+	2. Verifier Benchmark Size = 40 diverse cases (10 easy, 20 hard dual-axis, 10 extreme/impossible). Even if every single case uses the full 30 seconds, a full Verifier run takes at most 20 minutes (and usually 2–4 minutes once the neural prior learns to solve easy cases in < 1 second and saves the 30-second "thinking budget" for hard creative cases).
+
+Why "Adaptive Compute" (Fast on Easy, 30s on Hard) Is the Sweet Spot
+
+When you give solve() a 30-second maximum budget while still scoring average runtime as a minor tie-breaker, Claude naturally invents an AlphaZero-style architecture:
+• A Neural Policy Network proposes the top 3–5 most promising crease grammars/topologies in 10 ms.
+• A Physics-Guided Optimizer / Search spends up to 30 seconds refining crease angles, pruning unnecessary panels, and verifying zero penetration on hard cases.
+With a 30-second per-design ceiling (giving Orifold real "thinking time" to search and invent), are we ready to design the Verifier—specifically the exact geometric checks and scoring formula?
+AI responses may include mistakes. Learn more
+
+how do you decide which one is hard and which one easy? i would rather restrict agent using cx23 ram rather than how much time it runs?
+
+Using your CX23's hardware boundary (4 GB RAM / 2 vCPUs) instead of an arbitrary millisecond clock is a far cleaner, more realistic constraint—and you don't need to manually label problems as "easy" or "hard" at all.
+
+1. Why You Don't Need to Classify "Easy vs. Hard"
+
+You don't decide which problem is easy or hard—the geometry itself decides:
+• Your benchmark generator simply samples continuous Surface Area A and Target Box \((B_x, B_y, B_z)\) across a wide distribution of compression ratios (from gentle 1.5x folding up to extreme 15x compact packing).
+• If Orifold solves a case quickly, great—it moves straight to the next test case. If a box is geometrically tight, Orifold naturally uses more search/optimization cycles until it finds a valid minimal-panel fold.
+• You only need a single safety watchdog timeout (e.g., 5 minutes for the entire test suite) just so a broken while(true) infinite loop bug doesn't hang your server forever.
+
+2. Why Constraining by CX23 RAM (Instead of Time) Works So Well
+
+Locking the execution boundary to what runs cleanly inside your Hetzner CX23's 4 GB RAM (specifically capping the engine process at, say, <= 1.5 GB RAM via systemd / Docker --memory=1.5g or ulimit so Immich and your other agents never OOM-crash) forces genuine algorithmic elegance:
+• No brute-force lookup tables: Claude cannot cheat by generating a 50 GB precomputed database of every possible box size.
+• Forces compact mathematical & neural representations: To stay within ~1.5 GB RAM on 2 vCPUs, Claude has to build compact, intelligent models, clean crease grammars, and memory-efficient physics search rather than bloated bloatware.
+• 100% Production-Ready: Whatever Claude evolves automatically runs reliably on the exact hardware you already own—zero gap between "research code" and "production deployment."
+
+The Clean, Final Agent Goal Statement
+
+Build a standalone, offline Orifold engine (solve(area_or_sheet, target_box)) that runs within a strict 1.5 GB RAM limit on the Hetzner CX23 (with zero external LLM/network calls at runtime) and passes the Verifier across randomly sampled surface-area and target-box challenges with minimal rigid panel count.
+Now that both the Goal and the CX23 RAM boundary are locked in, shall we design the Verifier—specifically the exact geometric physics checks, lower-bound infeasibility math, and scoring formula that stops reward hacking?
+AI responses may include mistakes. Learn more
+
+okay thats good. what we have until now and whats next?
+
+Here is a crisp summary of everything we have locked in so far and what comes next:
+
+1. What We Have Locked In Until Now
+
+1. The Product Goal (What the Orifold Engine Does):
+	• Inputs: A target Surface Area A (or an optionally specified flat 2D sheet polygon S) and a Target 3D Packing Box \((B_x, B_y, B_z)\). (No artificial \(N_{\max }\) panel budget guessed by the user.)
+	• Output: A developable crease pattern and target fold-angle assignment (.fold format) that admits a continuous, penetration-free rigid folding motion packing the entire sheet inside \((B_x, B_y, B_z)\)—or rejects inputs that violate provable geometric lower bounds.
+	• Elegance Objective: Minimize the number of rigid panels and creases needed to pack cleanly.
+2. The Agent Goal (How Claude / Codex Builds It):
+	• Implementation-agnostic black-box contract: Claude/Codex is free to evolve any architecture (neural priors, symbolic crease grammars, differentiable physics, hybrid search).
+	• Runtime Rules: Must run 100% offline (zero LLM/network calls inside solve()), stay strictly within a 1.5 GB RAM cap on your Hetzner CX23 (protecting Immich and your other agents), and never rely on pre-cached test answers.
+3. How Creative Discovery Happens:
+	• Instead of hand-coding fixed templates (like 1D accordions), sampling across continuous compression ratios and rewarding minimal panel count naturally pressures the engine to invent angled creases, Miura-ori tessellations, and multi-axis folds whenever simple grids cannot fit.
+
+2. What Is Next: Designing the Immutable Verifier
+
+Before launching the endless loop on your CX23, we need to build the Verifier (scripts/verify_goal.js)—the locked, read-only physics judge that scores every candidate version of Orifold.
+To make it completely cheat-proof and accurate, we need to nail down four concrete parts:
+1. The 5 Physics & Geometry Gates: Exact numerical tolerances (1e-5) for area conservation, isometric edge lengths, continuous trajectory penetration (t = 0..1 while allowing face-to-face coplanar contact at t = 1), and arbitrary 3D box containment.
+2. Provable Infeasibility Math: The exact closed-form geometric lower bounds so the Verifier knows with 100% certainty when a random (Area, Box) pair is mathematically impossible vs. solvable.
+3. The Continuous Benchmark Generator: How we sample (Area, Box) pairs across compression ratios without labeling "easy vs. hard" manually.
+4. The Composite Score Formula: How validity pass rate + minimal-panel elegance combine into a single scalar score (BEST_SCORE) that tells the loop when to git commit vs. git reset --hard.
+Ready to design Part 1 & 2 of the Verifier (the exact physics checks + provable infeasibility bounds) so we can hook it directly into your existing Orifold Node.js geometry code?
+AI responses may include mistakes. Learn more
+
+okay lets talk about these 4 parts one by one not in that order:
+
+Provable Infeasibility Math: i belive unless given flat surface is < x with reference to the bounding box volume, everything is possible. meaning flat surface is so big that it is impossible to fit into the given volume and basically how do we determine that. tell me if i am wrong?
+
+You are spot-on in spirit—with one very important mathematical correction about zero-thickness paper vs. physical volume!
+
+1. Where You Are Right (and One Subtle Correction)
+
+• Why surface area vs. volume alone isn't enough for zero-thickness paper:
+Because your Orifold scope is zero-thickness rigid panels, a sheet with infinite surface area (say, 10,000 cm²) can theoretically be accordion-folded into a stack of 10,000 zero-thickness layers inside a tiny 1 × 1 × 1 cm box—occupying zero physical volume!
+	• (Volume only becomes a hard barrier once you introduce real paper thickness t > 0, where \(A \cdot t > B_x \cdot B_y \cdot B_z\) makes packing physically impossible.)
+• When packing is provably impossible for zero-thickness sheets:
+	1. Case A — When a specific flat polygon shape S (like a fixed W × H rectangle) is given, OR when a practical maximum panel/crease limit exists:
+		• If the user gives a fixed sheet S, and you have a practical manufacturing cap of at most \(N_{\max }\) panels (say, \(N_{\max} = 64\) or 100 panels so the AI doesn't slice paper into microscopic dust), then every single panel must fit inside the box.
+		• Specifically, if the sheet has area A and at most \(N_{\max }\) panels, by the Pigeonhole Principle, at least one panel must have area \(\ge A / N_{\max}\). Since the largest possible flat rectangle that fits diagonally inside a box \((B_x, B_y, B_z)\) (sorted so B₁ ≤ B₂ ≤ B₃) has area \(B_3 \cdot \sqrt{B_1^2 + B_2^2}\), any sheet where:
+\(\frac{A}{N_{\max }}>B_{3}\cdot \sqrt{B_{1}^{2}+B_{2}^{2}}\)
+is 100% provably impossible.
+	2. Case B — When only Surface Area A is given (and the engine chooses the starting sheet shape):
+		• You are completely right! For zero-thickness paper where the engine can pick any starting rectangle (for example, a long ribbon of width \(w = \min(B_x, B_y, B_z)\) and length L = A / w) and accordion-fold it into panels of size w × w, every positive surface area A > 0 can mathematically fit inside any positive box \((B_x, B_y, B_z) > 0\)!
+		• The only impossible inputs in "Area-only mode" are degenerate/invalid dimensions (A ≤ 0 or any box side \(B_i \le 0\)), or cases where a user specifies a minimum panel size / maximum crease count that violates the Pigeonhole Principle above.
+
+2. Why This Simplifies Our Verifier Massively
+
+This is actually fantastic news for your Verifier:
+• When Input = Surface Area A + Box \((B_x, B_y, B_z)\): Every valid positive input is 100% solvable—we don't even need an INFEASIBLE branch for Area-only mode! The challenge is purely how few panels the engine needs to pack area A into \((B_x, B_y, B_z)\).
+• When Input = Fixed Sheet Polygon S + Box \((B_x, B_y, B_z)\): An input is provably impossible if:
+	1. Its area violates the Pigeonhole Principle for the maximum allowed panel count (\(A / N_{\text{cap}} > B_3 \sqrt{B_1^2 + B_2^2}\)), OR
+	2. The shortest distance across the sheet (its minimum width) cannot be divided within \(N_{\text{cap}}\) creases to fit inside the box's largest internal diagonal \(\sqrt{B_{x}^{2}+B_{y}^{2}+B_{z}^{2}}\).
+(Note: Once you eventually expand Orifold to real physical material thickness t > 0 in the future, a single extra line—if (A * t > Bx * By * Bz) return INFEASIBLE—instantly covers the volume bound you mentioned!)
+Does that distinction between Area-only mode (always solvable for zero-thickness sheets!) and Fixed-Sheet mode (bounded by diagonal & panel pigeonhole math) make sense? Which of the remaining three Verifier parts should we lock down next—The 5 Physics & Geometry Gates, The Continuous Benchmark Generator, or The Composite Score Formula?
+AI responses may include mistakes. Learn more
+Cancel
+Submit
+Let me explain that in plain, everyday geometry without any heavy math jargon.
+You asked: "Isn't packing impossible whenever the flat sheet's surface area is too big for the box's volume?"
+Here is the simple intuition for why zero-thickness paper behaves differently from real-world thick objects, and the only two situations where packing is truly impossible:
+
+Why "Too Big for the Box Volume" Doesn't Apply Yet
+
+Imagine a piece of magic paper with zero thickness (0.000 mm).
+• Because it has zero thickness, you can stack 1,000 folded layers on top of each other and the stack is still 0.000 mm tall.
+• That means a sheet the size of a football pitch can theoretically be folded back-and-forth into tiny 1 cm × 1 cm squares and stacked inside a matchbox—taking up zero volume.
+• (Your volume intuition only kicks in later when we give the paper real thickness, like 1 mm cardboard, where 1,000 layers would be 1 meter tall and overflow the matchbox.)
+
+So When Is a Problem Truly Impossible? (The 2 Simple Cases)
+
+
+Case 1: You Only Give Surface Area \(A\) + Target Box (Engine Picks the Shape)
+
+• Result: It is NEVER impossible! (As long as area and box dimensions are > 0).
+• Why: Because the engine gets to choose the starting shape of the sheet, it can always pick a long, skinny ribbon as narrow as the matchbox (say, 1 cm wide by 10,000 cm long) and zig-zag fold it like an accordion into a neat 1 cm × 1 cm stack.
+• So in "Area-only mode," the engine is never allowed to say INFEASIBLE.
+
+Case 2: You Give a Fixed Sheet Shape + a Sanity Limit on Folds
+
+Suppose you hand the engine a fixed 100 cm × 100 cm square sheet, tell it to pack into a 1 cm × 1 cm × 1 cm matchbox, and add a sanity rule so it doesn't slice the paper into microscopic confetti (say, at most 64 panels):
+• Why it's impossible: Even if you divide that 100 cm × 100 cm sheet equally into 64 panels, each panel is still 12.5 cm × 12.5 cm—which is way bigger than the 1 cm matchbox! No matter how you rotate a 12.5 cm rigid tile, it will never fit inside a 1 cm box.
+• That's the only time the engine should say INFEASIBLE: when even the smallest possible piece (after dividing the sheet by the maximum allowed panels) is still physically wider than the diagonal of the box.
+
+What This Means for Your Verifier
+
+It actually makes your Verifier much simpler:
+1. When testing Surface Area \(A\) + Box: Every test case has a guaranteed valid answer. The engine's job is simply to find a valid fold using as few panels as possible (not a 10,000-panel ribbon!).
+2. When testing Fixed Sheet + Box: We only mark a test case as INFEASIBLE if the box is smaller than the sheet's minimum mathematically possible panel size.
+Does that make the zero-thickness geometry clear? Whenever you're ready, pick whichever Verifier piece you want to tackle next:
+The Physics & Collision Checks (how we verify a .fold file doesn't tear or pass through itself)The Benchmark Generator (how we create fair random tests)The Scoring Formula (how we reward fewer panels without letting the AI cheat)
+AI responses may include mistakes. Learn more
+
+i wanted to understand what makes the box smaller than the sheet's minimum mathematically possible panel size in fixed sheet + box case
+
+Think of a folded origami structure as a collection of rigid flat tiles hinged together. Because the panels are rigid (they cannot bend, curve, or stretch), every single individual panel must physically fit inside the box on its own.
+If even one panel is too big to fit inside the box, the entire folded structure cannot fit. Here is the exact geometry of what makes a panel too big for a box:
+
+1. The Largest Thing That Can Fit Inside a 3D Box
+
+Suppose you have a box with dimensions \(B_x \times B_y \times B_z\) (say, 3 cm × 4 cm × 10 cm). What is the largest rigid flat tile you can slide into that box if you tilt it diagonally?
+• Longest straight line (the 3D space diagonal):
+\(\text{Max\ Length}=\sqrt{3^{2}+4^{2}+10^{2}}=\sqrt{9+16+100}=\sqrt{125}\approx \mathbf{11.18}\text{\ cm}\)
+(Any single panel with two corners farther apart than 11.18 cm can never fit inside that box, no matter how you tilt it.)
+• Largest flat rectangular tile (tilted diagonally across the two smaller sides):
+You lay the tile's length along the longest side (10 cm) and tilt its width diagonally across the 3 cm × 4 cm face (\(\sqrt{3^2 + 4^2} = \mathbf{5\text{ cm}}\)):
+\(\text{Max\ Panel\ Area}=10\times 5=\mathbf{50}\text{\ cm}^{\mathbf{2}}\)
+(Any single rigid panel with an area larger than 50 cm² is physically impossible to fit inside a 3 × 4 × 10 cm box.)
+
+2. Why a Fixed Sheet Forces at Least One Panel to Exceed That Limit
+
+Now imagine you give the engine a fixed 20 cm × 20 cm sheet (Total Area = 400 cm²) and a sanity cap of at most \(N_{\max} = 6\) rigid panels (so it doesn't shred the paper into 1,000 tiny strips).
+• By simple division (the Pigeonhole Principle):
+If you slice a 400 cm² sheet into 6 panels, the average panel area is:
+\(\frac{400\text{\ cm}^{2}}{6}=\mathbf{66.67}\text{\ cm}^{\mathbf{2}}\)
+• You cannot make all 6 panels smaller than the average—at least one panel MUST be ≥ 66.67 cm².
+• Since the largest possible rigid panel that can physically fit inside our 3 × 4 × 10 cm box is 50 cm², that 66.67 cm² panel will always poke out of the box, no matter how clever the origami pattern is!
+
+Summary Rule for Your Verifier
+
+For any fixed sheet of area A, box (B₁ ≤ B₂ ≤ B₃), and panel cap \(N_{\max }\), the minimum possible area of the largest panel is \(A / N_{\max}\), and the maximum possible area of a single panel inside the box is \(B_3 \sqrt{B_1^2 + B_2^2}\).
+Whenever:
+\(\frac{A}{N_{\max }}>B_{3}\sqrt{B_{1}^{2}+B_{2}^{2}}\)
+your Verifier knows with 100% mathematical certainty that no rigid origami solution exists in the universe, and the engine must output INFEASIBLE.
+Does that make the box-diagonal and panel-size limit crystal clear? Which part of the Verifier should we tackle next:
+The 5 Physics & Collision Gates (checking .fold files for tears or self-intersections)The Continuous Benchmark Generator (creating random test suites)The Composite Scoring Formula (rewarding valid, minimal-panel folds)
+AI responses may include mistakes. Learn more
+
+i was thinking, the benchmark generator can create samples which needs more that x number of folds by defauilt. is that possible now that we have an understanding of Provable Infeasibility Math?
+
+Yes—and that is actually a massive breakthrough for your Benchmark Generator.
+Because you now know the exact mathematical lower bound (\(A_{\text{max\_panel}} = B_3 \sqrt{B_1^2 + B_2^2}\)), you can mathematically guarantee that a randomly generated test case cannot be solved with simple 2-panel or 4-panel folds, forcing the AI to invent complex multi-fold origami.
+
+How to Force "At Least K Panels" by Construction
+
+Given any sheet of Area A and a desired minimum complexity \(K_{\min }\) (for example, \(K_{\min} = 8\) panels, meaning simple 2-, 4-, or 6-panel folds are mathematically impossible):
+1. Compute the Maximum Allowed Single-Panel Area:
+To guarantee that at least \(K_{\min }\) panels are required, every panel must be smaller than \(A / (K_{\min} - 1)\):
+\(A_{\text{box\_cap}}<\frac{A}{K_{\min }-1}\)
+2. Generate a Target Box Whose Largest Diagonal Slice Equals \(A_{\text{box\_cap}}\):
+Pick box dimensions (B₁ ≤ B₂ ≤ B₃) such that:
+\(B_{3}\sqrt{B_{1}^{2}+B_{2}^{2}}\approx \frac{A}{K_{\min }-0.5}\)
+	• What this guarantees: By the Pigeonhole Principle, any folding pattern with fewer than \(K_{\min }\) panels must have at least one rigid panel larger than \(B_3 \sqrt{B_1^2 + B_2^2}\)—which physically cannot fit inside the box!
+	• Meanwhile, solutions with \(K_{\min }\) or more panels can fit (and you can verify that at least one valid solution exists within \(K_{\min} + 4\) panels).
+
+Concrete Example of How This Forces Creativity
+
+Suppose you give a 20 cm × 20 cm sheet (A = 400 cm²) and want to force at least 9 panels (\(K_{\min} = 9\)):
+• Your generator sets the box's maximum diagonal panel capacity to just under \(400 / 8 = \mathbf{50\text{ cm}^2}\)—for example, a 3 cm × 4 cm × 9.8 cm box (\(9.8 \times \sqrt{3^2 + 4^2} = \mathbf{49\text{ cm}^2}\)).
+• Why the AI cannot cheat:
+	• A simple 4-panel fold has panels of 100 cm² → Fails.
+	• A 6-panel fold has panels of 66.7 cm² → Fails.
+	• An 8-panel fold has at least one panel ≥ 50 cm² → Fails.
+• The AI is mathematically forced to discover a 9+ panel crease topology just to get on the scoreboard—while your scoring formula simultaneously rewards it for staying as close to 9 panels as possible instead of exploding to 50 panels!
+
+Why This Solves the "Progressive Complexity" Problem Cleanly
+
+You don't need to hardcode fold names ("make a Miura-ori" or "make a waterbomb"). Your Benchmark Generator simply slides the knob \(K_{\min }\) upward (\(K_{\min} = 2 \rightarrow 4 \rightarrow 8 \rightarrow 12 \rightarrow 16\)) using that exact formula, and geometry itself forces the engine to invent richer crease patterns as \(K_{\min }\) climbs.
+With both Infeasibility Math and Complexity-Controlled Benchmark Generation locked in, shall we finish the last two pieces of the Verifier:
+The Physics & Collision Checks (ensuring zero tearing and zero panel penetration)The Exact Scoring Formula (balancing validity + minimal panel count)
+AI responses may include mistakes. Learn more
+
+so essentially the benchmark generator wont know the final answer but it know whats a wrong answer i.e. number of folds. so will have a good input generator and output verifier. alhtough does this apply to every kind of origami fold types?
+
+Yes—you just captured the exact core of AlphaEvolve / P-vs-NP verification: the Benchmark Generator doesn't need to know the "best" folding pattern beforehand; it uses mathematical lower bounds to guarantee that lazy/trivial answers fail, while the Verifier checks the physics of whatever structure the AI invents.
+And to answer your question directly: yes, that Pigeonhole area bound (\(A / K_{\min} > B_3 \sqrt{B_1^2 + B_2^2}\)) applies universally to 100% of rigid flat-panel origami fold types—accordion, Miura-ori, Yoshimura, waterbomb, kaleidocycle, or any unnamed crease pattern that hasn't been invented yet—because no matter how exotic the creases are, every rigid flat panel is still a 2D planar polygon that must fit inside the 3D box.
+
+Where Different Origami Fold Types Do Differ (And One Subtle Catch)
+
+While the area bound applies to every fold type universally, different origami families hit two additional geometric limits that make certain fold types succeed where others fail:
+1. The "1D vs. 2D" Width Trap (Why Accordions Fail Even When Area Fits):
+	• Suppose you have a 20 cm × 20 cm square sheet (\(A = 400\text{ cm}^2\)) and a 4 cm × 4 cm × 10 cm box.
+	• Your area bound (\(10 \times \sqrt{4^2 + 4^2} \approx 56.6\text{ cm}^2\)) says 8 panels (\(400 / 8 = 50\text{ cm}^2\)) could theoretically fit!
+	• However, a simple 1D accordion fails completely—because a 1D accordion only shrinks one dimension (say, folding the 20 cm width down to 4 cm), leaving the other dimension 20 cm long, which pokes straight out of the 10 cm box!
+	• To pass that box, the AI must use a 2-axis fold, Miura-ori, or diagonal corner-tuck that compresses both dimensions simultaneously.
+2. Edge-Length & Diagonal Bound (Applies Universally to Every Panel):
+	• Even if a single panel's area is small (say, a super skinny \(0.5\text{ cm} \times 15\text{ cm}\) strip = \(7.5\text{ cm}^2\)), it still cannot fit inside a 4 cm × 4 cm × 10 cm box because its 15 cm length exceeds the box's maximum 3D space diagonal (\(\sqrt{4^2 + 4^2 + 10^2} \approx 11.49\text{ cm}\)).
+	• That rule also applies universally to every rigid origami fold type: no straight line segment between any two vertices on the same rigid panel can exceed \(\sqrt{B_{x}^{2}+B_{y}^{2}+B_{z}^{2}}\).
+
+Why This Is Such a Clean Foundation
+
+By combining just those two universal physical laws (Area Pigeonhole Bound + 3D Space Diagonal Bound) in your Benchmark Generator, you never have to hardcode or bias toward any specific origami style. Any crease topology the AI invents—whether classic Miura-ori or a bizarre asymmetric fold—is judged on the exact same universal laws of 3D space.
+Ready to lock down the exact Physics & Collision Checks and Scoring Formula for verify_goal.js so you have the complete, cheat-proof Verifier blueprint?
+AI responses may include mistakes. Learn more
+
+yes
+
+Here is the complete, cheat-proof blueprint for the Physics & Collision Checks and the Composite Scoring Formula inside scripts/verify_goal.js.
+Everything here is designed to hook directly into your existing Orifold Node.js geometry code while eliminating every possible way an agent could cheat or game the reward.
+
+Part 1: The 5 Physics & Geometry Checks (Pass/Fail Gates)
+
+When solve(input) returns a .fold object (containing unfolded vertices_coords, edges_vertices, faces_vertices, and folded trajectories/frames frame_0 ... frame_T), the Verifier runs these 5 hard gates in strict order. Failing any gate immediately gives 0 points for that test case:
+1. Gate 1 — Sheet Identity & Exact Area Conservation (No Shrinking/Cutting):
+	• If a fixed sheet polygon S was given: The outer boundary of the unfolded t = 0 mesh must match S within 1e-5, and all faces must form a valid planar triangulation/polygon partition (zero holes, zero overlapping faces at t = 0).
+	• If only Surface Area A was given: The starting t = 0 mesh must be a single connected, simple, non-self-intersecting 2D polygon whose total face area equals A within 1e-5.
+2. Gate 2 — Rigid Isometric Edge Lengths (No Stretching Paper):
+	• For every edge (u, v) in edges_vertices and every motion frame \(t \in [0, 1]\):
+\(|{}\|{}p_{u}(t)-p_{v}(t)\|{}-\|{}p_{u}(0)-p_{v}(0)\|{}|{}\le 10^{-5}\)
+	• Also checks that every multi-vertex panel (>3 vertices) stays strictly flat (coplanar) across all frames so panels cannot secretly bend like rubber.
+3. Gate 3 — Penetration-Free Trajectory (Allows Touching, Forbids Crossing):
+	• Sample at least 25 discrete motion steps (\(t = 0, 0.04, 0.08, \dots, 1.0\)) plus check that angular velocity between consecutive steps is smooth (no teleporting panels through each other between frames!).
+	• At every step t, run a 3D triangle-triangle intersection test across all non-adjacent panel pairs:
+		• Interior intersection (one panel slicing through another): FAIL.
+		• Coplanar face-to-face contact at t = 1 (stacked zero-thickness layers touching with zero gap): PASS (provided their stacking order/layer permutation is consistent and doesn't cross through an intervening layer).
+4. Gate 4 — Arbitrary 3D Box Containment (At t = 1):
+	• Because a folded structure might pack diagonally inside \((B_x, B_y, B_z)\), the Verifier computes the Minimum-Volume Oriented Bounding Box (or runs a fast 3D rotation alignment check) on the final folded point cloud at t = 1.
+	• After optimal rigid rotation and translation, all vertices must satisfy \(0 \le x \le B_x + 10^{-5}\), \(0 \le y \le B_y + 10^{-5}\), and \(0 \le z \le B_z + 10^{-5}\).
+5. Gate 5 — Honest Infeasibility Check (When Applicable):
+	• If the generator created a provably impossible fixed-sheet case (violating \(A / N_{\text{cap}} \le B_3 \sqrt{B_1^2 + B_2^2}\) or edge-length \(>\sqrt{B_{1}^{2}+B_{2}^{2}+B_{3}^{2}}\)), solve() must return { status: "INFEASIBLE" }. Returning INFEASIBLE on a guaranteed-feasible case scores 0.
+
+Part 2: The Composite Scoring Formula (Rewarding Elegance Without Cheating)
+
+Once a candidate passes all 5 physics gates, how do we score it so Claude is rewarded for inventing minimal-panel, clean origami rather than shredding paper into 200 tiny triangles?
+For each test case i in the benchmark suite:
+• If case i fails any physics gate:
+\(\text{Score}_{i}=0\)
+• If case i passes all 5 physics gates:
+\(\text{Score}_{i}=0.70+0.20\left(\frac{K_{\min }}{N_{\text{panels}}}\right)+0.10\left(\frac{L_{\min }}{L_{\text{crease}}}\right)\)
+
+Why Every Term in That Formula Matters
+
+1. 0.70 Base Validity Reward: Passing physics is always worth far more than anything else—the AI will never sacrifice physical validity to shave off a panel.
+2. 0.20 * (K_min / N_panels) Panel Parsimony Bonus:
+	• Remember how our Benchmark Generator computes the exact mathematical lower bound \(K_{\min} = \lceil A / (B_3 \sqrt{B_1^2 + B_2^2}) \rceil\)?
+	• If a test case mathematically requires at least \(K_{\min} = 8\) panels, and Orifold solves it in 8 panels, it gets the full 0.20 bonus (8 / 8 = 1.0).
+	• If Orifold solves it with a sloppy 32-panel accordion, its bonus drops to 8 / 32 = 0.25 (0.05 points)—creating continuous gradient pressure to prune unnecessary folds and discover multi-axis/angled economies.
+3. 0.10 * (L_min / L_crease) Crease Cleanliness Bonus:
+	• Rewards shorter total hinge/crease length (\(L_{\text{crease}}\)) relative to the theoretical minimum perimeter/cut bound (\(L_{\min }\)), preventing jagged zig-zagging creases across panels.
+
+Part 3: Final "Done" Exit Criteria (verify_goal.js returns 0)
+
+Across 120 freshly generated random cases per verification run (30 Area-Only across compression ratios, 40 Dual-Axis Fixed-Sheet, 30 Panel-Starved \(K_{\min} \ge 8\) Frontier cases, and 20 Provably Impossible Fixed-Sheet cases), running strictly inside a 1.5 GB RAM cgroup/Docker cap on your CX23:
+1. Strict Physics Pass Rate: ≥ 95% across all feasible cases (and ≥ 88% on the Panel-Starved \(K_{\min} \ge 8\) creative frontier).
+2. Impossible Rejection Accuracy: ≥ 98% on provably impossible cases.
+3. Panel Parsimony Score: Average \(K_{\min} / N_{\text{panels}} \ge 0.75\) (proving the engine finds near-minimal panel solutions, not bloated brute-force strips).
+Now that all four pieces of the Verifier are locked in, would you like me to map this directly onto your existing Orifold files (src/ and tests/) so you can drop GOAL.md + scripts/verify_goal.js + the 1.5 GB RAM runner into your repo in one commit?
