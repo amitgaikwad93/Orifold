@@ -1,0 +1,76 @@
+{
+  "T1_box_max_section": {
+    "boxes": 300,
+    "max_found_over_claim_max": 0.9999117390117916,
+    "max_found_over_claim_mean": 0.9974064850008771,
+    "boxes_where_search_beat_claim_by_more_than_0.1pct": 0
+  },
+  "T1_cylinder": {
+    "cylinders": 25,
+    "max_section_over_axial_rectangle_mean": 1.3050038246209568,
+    "max_section_over_axial_rectangle_max": 3.9311949859807123,
+    "best_tilted_rectangle_over_axial_mean": 1.1278389737716006,
+    "note": "grid sampling, about 1-2% resolution error"
+  },
+  "T2_examples": {
+    "box_3x4x10_space_diagonal": 11.180339887498949,
+    "box_3x4x10_max_panel_area": 50.0,
+    "sheet_20x20_6_panels_avg_area": 66.66666666666667,
+    "box_4x4x10_max_panel_area": 56.568542494923804,
+    "sheet_20x20_box_4x4x10_kmin": 8,
+    "sheet_20x20_box_4x4x10_accordion_panels": Infinity,
+    "sheet_20x20_box_4x4x10_mapfold_panels": 8,
+    "box_3x4x9.8_max_panel_area": 49.0,
+    "sheet_20x20_box_3x4x9.8_kmin": 9,
+    "sheet_20x20_box_3x4x9.8_mapfold_panels": 10
+  },
+  "T3_mapfold_vs_floor_box": {
+    "cases": 20000,
+    "mapfold_equals_floor_pct": 8.25,
+    "mapfold_within_25pct_of_floor_pct": 88.185,
+    "floor_over_mapfold_mean": 0.8921222186628813,
+    "floor_over_mapfold_p10": 0.7777777777777778,
+    "accordion_possible_pct": 11.469999999999999,
+    "accordion_equals_mapfold_pct": 10.09
+  },
+  "T3_mapfold_vs_floor_cylinder": {
+    "cases": 5000,
+    "mapfold_equals_rectangle_floor_pct": 12.879999999999999,
+    "floor_over_mapfold_mean": 0.9377383141851815,
+    "note": "floor here uses the largest placeable rectangle, not a proven maximum section"
+  },
+  "T4_T5_doc_generator_with_trivial_engine": {
+    "A": {
+      "cases": 3000,
+      "trivial_pass_pct": 100.0,
+      "labelled_feasible_but_provably_impossible_pct": 0.0,
+      "mean_parsimony_kmin_over_panels": 0.939
+    },
+    "B": {
+      "cases": 3520,
+      "trivial_pass_pct": 99.6,
+      "labelled_feasible_but_provably_impossible_pct": 0.1,
+      "mean_parsimony_kmin_over_panels": 0.838
+    },
+    "C": {
+      "cases": 2000,
+      "trivial_pass_pct": 85.7,
+      "labelled_feasible_but_provably_impossible_pct": 4.3,
+      "mean_parsimony_kmin_over_panels": 0.857
+    },
+    "D": {
+      "cases": 1480,
+      "trivial_pass_pct": 100.0,
+      "labelled_feasible_but_provably_impossible_pct": 0.0,
+      "mean_parsimony_kmin_over_panels": null
+    }
+  },
+  "T6_noise": {
+    "true_pass_rate": 0.9,
+    "cases_per_tier": 88,
+    "iterations_with_no_real_change": 50,
+    "std_error_pct": 3.2,
+    "mean_fake_improvements_accepted": 2.7,
+    "mean_best_score_reported_pct": 96.4
+  }
+}

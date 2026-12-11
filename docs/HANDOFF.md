@@ -1,5 +1,43 @@
 # Orifold handoff
 
+Snapshot: 2026-12-11. Direction change in discussion: an AlphaEvolve-style autonomous loop (objective + locked judge + agent evolving an engine on the Hetzner CX23). Past work to be archived (user decision); not yet done.
+
+## Current state
+
+- Branch `research/learning-assisted-optimization`. Accordion and learning-assisted work below is complete and will move to an archive.
+- New direction source: `docs/VPS_AlphaEvolve.txt` (user's conversation with another assistant).
+- Review, tests and recommended approach: Claude Doc https://claude.ai/artifact/NogoDVw13V4Q3Vqu3ZyfYX ; scripts and numbers in `experiments/alphaevolve-concept-tests/`.
+
+## Last session (2026-12-11)
+
+- Measured: largest-panel formula B3*sqrt(B1^2+B2^2) held in 300 random boxes; a plain map fold passes the document's exam tiers at 100 / 99.6 / 85.7 / 100%; map fold within 25% of the panel floor in 88% of 20,000 cases (floor/map-fold mean 0.89); 4.3% of tier C cases mislabelled feasible; fresh-random ratchet accepted 2.7 fake improvements in 50 no-change rounds.
+- User decisions: past work archived; zero thickness kept; fixed W x H sheet input (no area input); container = box or cylinder.
+
+## In discussion / open
+
+- Design description: folding recipe of simple folds (recommended) vs crease pattern + smooth motion.
+- What "better" means: fewest panels, then equal panels (recommended) vs alternatives.
+- Progress metric (gap to floor closed), who builds judge vs engine (Claude/Codex), stop rule, subscription terms for unattended use.
+
+## Next concrete task
+
+User answers step 1 (objective) and decisions 1-2 in the Claude Doc. Then archive past work (tag + `archive/` folder, new AGENTS.md), then build judge + exam + trivial baseline (M0).
+
+## Runtime
+
+None active. Tests need only python3 + NumPy.
+
+## Commands
+
+```sh
+python3 experiments/alphaevolve-concept-tests/concept_tests.py   # run from that folder; writes results.json
+npm test
+```
+
+---
+
+## Previous snapshot (2026-11-11), kept until the archive step
+
 Snapshot: 2026-11-11. Accordion baseline merged to `main` (PR #2, tag `accordion-baseline-v1`); active branch `research/learning-assisted-optimization`. Validation benchmark done, no overall winner; final test untouched. Documentation pass completed; the next scientific task is the correction diagnosis. Plain-language summary: [STATUS.md](STATUS.md).
 
 ## Current state
